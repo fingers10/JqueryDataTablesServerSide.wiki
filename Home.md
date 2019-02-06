@@ -205,6 +205,7 @@ To activate and make Jquery DataTable communicate with asp.net core backend,
 # ActionMethod/PageHandler
 >On DataTable's Ajax Post Request, `DTParameters` will read the DataTable's state and `DTResult<T>` will accept `IEnumerable<T>` response data to be returned back to table as `JsonResult`.
 
+## ActionMethod
     [HttpPost]
     public async Task<IActionResult> LoadTable([FromBody]DTParameters param)
     {
@@ -224,6 +225,27 @@ To activate and make Jquery DataTable communicate with asp.net core backend,
             return new JsonResult(new { error = "Internal Server Error" });
         }
     }
+
+## PageHandler
+    public async Task<IActionResult> OnPostLoadTableAsync([FromBody]DTParameters param)
+    {
+        try
+        {
+            var data = await _demoService.GetDataAsync(param);
+
+            return new JsonResult(new DTResult<Demo> {
+                draw = param.Draw,
+                data = data,
+                recordsFiltered = data.Length,
+                recordsTotal = data.Length
+            });
+        } catch(Exception e)
+        {
+            Console.Write(e.Message);
+            return new JsonResult(new { error = "Internal Server Error" });
+        }
+    }
+
 
 # Multiple Column Searching and Sorting
 >Inject Automapper `IConfigurationProvider` to make use of `ProjectTo<T>` before returning the data. Inside the Data Access Method, create `IQueryable<TEntity>` to hold the query. Now, to perform dynamic multiple column **searching** create a instance of Search Processor `new SearchOptionsProcessor<T,TEntity>()` and call the `Apply()` function with query and table columns as parameters. Again for dynamic multiple column **sorting**, create a instance of Sort Processor `new SortOptionsProcessor<T,TEntity>()` and call the `Apply()` function with query and table as parameters. To implement pagination, make use of `Start` and `Length` from table parameter.
